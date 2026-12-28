@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Бронирование</title>
+<style>
+.langs { float: right; display: flex; gap: 4px; } .langs button { border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 13px; font-weight: 600; } .langs button.on { background: var(--pine); color: #fff; border-color: var(--pine); }
+
+:root {
+  --ink: #1C2420; --paper: #F4F3EE; --surface: #fff; --border: #DCDFD6; --line: #ECEEE8; --muted: #6A7563;
+  --pine: #2F5D50; --pine-2: #264C41; --pine-soft: #E1EBE6; --clay: #B4562E; --clay-soft: #F5E0D5; --ochre: #C1852B;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: var(--pine); }
+.legal-links { margin-top: 6px; }
+.legal-links a { margin-right: 12px; }
+body.embed { background: transparent; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+header { padding: 36px 0 22px; }
+header h1 { font-size: 30px; line-height: 1.15; margin: 0 0 6px; font-weight: 650; letter-spacing: -.015em; }
+header p { margin: 0; color: var(--muted); }
+body.embed header { padding-top: 12px; }
+.search {
+  display: grid; grid-template-columns: 1fr 1fr .6fr auto; gap: 10px; align-items: end; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+}
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.input { height: 44px; border: 1px solid var(--border); border-radius: 9px; padding: 0 12px; background: #fff; width: 100%; outline: none; font-weight: 400; color: var(--ink); }
+label, .input { min-width: 0; }
+.input { font-size: 16px; }
+textarea.input { min-height: 84px; max-height: 38vh; height: auto; field-sizing: content; padding: 10px 12px; resize: vertical; }
+.consent input { accent-color: var(--pine); width: 18px; height: 18px; flex: none; }
+.input:focus { border-color: var(--pine); box-shadow: 0 0 0 3px var(--pine-soft); }
+.input.invalid { border-color: var(--clay); box-shadow: 0 0 0 3px var(--clay-soft); }
+.btn { height: 44px; border-radius: 9px; border: 0; background: var(--pine); color: #fff; font-weight: 600; padding: 0 20px; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--pine-2); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.ghost { background: transparent; color: var(--pine); padding: 0 8px; }
+.results { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; }
+.opt { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; align-items: center; }
+.opt h2 { margin: 0; font-size: 18px; font-weight: 650; }
+.opt .desc { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.opt .meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.opt .price { text-align: right; }
+.opt .price b { font-size: 22px; font-variant-numeric: tabular-nums; display: block; }
+.opt .price span { font-size: 12.5px; color: var(--muted); }
+.opt.off { opacity: .62; }
+.opt .reason { color: var(--clay); font-size: 13.5px; }
+.left { color: var(--ochre); font-weight: 600; }
+.tariffs { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; grid-column: 1 / -1; }
+.tariff { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-weight: 400; font-size: 14px; flex-direction: row; }
+.tariff:has(input:checked) { border-color: var(--pine); background: var(--pine-soft); }
+.tariff span { flex: 1; } .tariff small { display: block; color: var(--muted); font-size: 12.5px; } .tariff em { font-style: normal; font-weight: 650; font-variant-numeric: tabular-nums; }
+.opt.with-photo { grid-template-columns: 220px 1fr auto; }
+.thumb { position: relative; width: 220px; height: 150px; border-radius: 10px; overflow: hidden; border: 0; padding: 0; cursor: zoom-in; background: var(--pine-soft); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb .cnt { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+.lb { position: fixed; inset: 0; background: rgba(10,14,12,.92); z-index: 50; display: flex; align-items: center; justify-content: center; }
+.lb img { max-width: 94vw; max-height: 86vh; border-radius: 8px; }
+.lb button { position: absolute; background: rgba(255,255,255,.14); color: #fff; border: 0; width: 46px; height: 46px; border-radius: 50%; font-size: 24px; cursor: pointer; }
+.lb .x { top: 14px; right: 14px; } .lb .pv { left: 14px; top: 50%; } .lb .nx { right: 14px; top: 50%; }
+.lb .ct { position: absolute; bottom: 16px; color: #fff; font-size: 13px; }
+.msg { padding: 12px 14px; border-radius: 10px; background: var(--clay-soft); color: #7A3418; margin-top: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-top: 22px; }
+.panel h2 { margin: 0 0 4px; font-size: 20px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 12px; }
+.full { grid-column: 1 / -1; }
+.consent { flex-direction: row; align-items: flex-start; gap: 9px; font-weight: 400; font-size: 13px; color: var(--muted); margin: 6px 0 16px; }
+.consent input { margin-top: 3px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed var(--border); padding-top: 14px; margin-bottom: 14px; }
+.total b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.done { text-align: center; padding: 34px 20px; }
+.done .mark { width: 54px; height: 54px; border-radius: 50%; background: var(--pine-soft); color: var(--pine); display: grid; place-items: center; margin: 0 auto 14px; font-size: 26px; font-weight: 700; }
+.done .ref { font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+.foot { margin-top: 28px; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 640px) {
+  header h1 { font-size: 25px; }
+  .search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search .input { padding-inline: 7px; }
+  @media (max-width: 390px) { .search { grid-template-columns: minmax(0,1fr); } }
+  .search .btn { grid-column: 1 / -1; }
+  .opt, .opt.with-photo { grid-template-columns: 1fr; }
+  .thumb { width: 100%; height: 190px; }
+  .opt .price { text-align: left; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+body.embed { --pine:#115756; --pine-2:#103e40; --paper:#faf9f5; --ink:#15373c; --border:#d9e3df; }
+body.embed .opt { border-radius:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></div><h1 id="name" data-i18n="loading">Загрузка…</h1><p id="addr"></p></header>
+  <form class="search" id="search">
+    <label><span data-i18n="checkin">Заезд</span><input class="input" type="date" id="ci" required></label>
+    <label><span data-i18n="checkout">Выезд</span><input class="input" type="date" id="co" required></label>
+    <label><span data-i18n="guests">Гостей</span><select class="input" id="guests"></select></label>
+    <button class="btn" type="submit" data-i18n="find">Найти номер</button>
+  </form>
+  <div id="out"></div>
+  <p class="foot" id="foot"></p>
+  <p class="foot legal-links"><a href="/legal/privacy" target="_blank" rel="noopener" data-i18n="privacy">Политика конфиденциальности</a><a href="/legal/pdn-consent" target="_blank" rel="noopener" data-i18n="pdn">Согласие на обработку персональных данных</a><a href="/legal/terms" target="_blank" rel="noopener" data-i18n="terms">Условия использования</a></p>
+</div>
+<script>
+(() => {
+  const slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop());
+  const params = new URLSearchParams(location.search);
+  if (params.get('embed')) document.body.classList.add('embed');
+  const $ = (id) => document.getElementById(id);
+  const out = $('out');
+
+  // ---------- язык: RU / EN (выбор запоминается; можно задать ссылкой ?lang=en) ----------
+  const TXT = {
+    ru: {
+      loading: 'Загрузка…', checkin: 'Заезд', checkout: 'Выезд', guests: 'Гостей', find: 'Найти номер',
+      privacy: 'Политика конфиденциальности', pdn: 'Согласие на обработку персональных данных', terms: 'Условия использования',
+      titleSuffix: 'бронирование', checkinFrom: 'заезд с', checkoutBefore: 'выезд до', questions: 'Вопросы по бронированию:',
+      unavailable: 'Бронирование недоступно', searching: 'Ищем свободные номера…', noRooms: 'На эти даты свободных номеров нет. Попробуйте другие даты', nextWeek: 'Посмотреть на неделю позже', orCall: ' или позвоните: ',
+      upTo: 'до {n} гостей', left: 'осталось {n}', photos: '{n} фото', seePhotos: 'Смотреть фото', standard: 'Стандартный', breakfast: ' · завтрак', nonRefundable: ' · без возврата',
+      forNights: 'за {n} {w}', book: 'Забронировать', night: ['ночь', 'ночи', 'ночей'], months: ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
+      guestsN: 'гостей: {n}', name: 'Имя и фамилия', phone: 'Телефон', email: 'Email (необязательно)', wishes: 'Пожелания (необязательно)', wishesPh: 'Время заезда, детская кроватка…',
+      honeypot: 'Не заполняйте это поле', consent: 'Я согласен на <a href="/legal/pdn-consent" target="_blank" rel="noopener">обработку персональных данных</a> для оформления бронирования и принимаю <a href="/legal/terms" target="_blank" rel="noopener">условия использования сервиса</a>',
+      total: 'Итого', send: 'Отправить заявку', other: 'Выбрать другой номер', sent: 'Заявка отправлена', ref: 'Номер заявки', phoneLbl: ' Телефон: ',
+      offline: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз', wrong: 'Что-то пошло не так', currency: '₽', locale: 'ru-RU',
+    },
+    en: {
+      loading: 'Loading…', checkin: 'Check-in', checkout: 'Check-out', guests: 'Guests', find: 'Find a room',
+      privacy: 'Privacy policy', pdn: 'Consent to personal data processing', terms: 'Terms of use',
+      titleSuffix: 'booking', checkinFrom: 'check-in from', checkoutBefore: 'check-out before', questions: 'Booking questions:',
+      unavailable: 'Booking is unavailable', searching: 'Looking for available rooms…', noRooms: 'No rooms available for these dates. Please try other dates', nextWeek: 'Check a week later', orCall: ' or call us: ',
+      upTo: 'up to {n} guests', left: '{n} left', photos: '{n} photos', seePhotos: 'View photos', standard: 'Standard', breakfast: ' · breakfast included', nonRefundable: ' · non-refundable',
+      forNights: 'for {n} {w}', book: 'Book', night: ['night', 'nights', 'nights'], months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+      guestsN: 'guests: {n}', name: 'First and last name', phone: 'Phone', email: 'Email (optional)', wishes: 'Special requests (optional)', wishesPh: 'Arrival time, baby cot…',
+      honeypot: 'Leave this field empty', consent: 'I agree to the <a href="/legal/pdn-consent" target="_blank" rel="noopener">processing of my personal data</a> to make this booking and accept the <a href="/legal/terms" target="_blank" rel="noopener">terms of use</a>',
+      total: 'Total', send: 'Send request', other: 'Choose another room', sent: 'Request sent', ref: 'Request number', phoneLbl: ' Phone: ',
+      offline: 'No connection to the server. Please check your internet and try again', wrong: 'Something went wrong', currency: 'RUB', locale: 'en-GB',
+    },
+  };
+  // Тексты ошибок приходят с сервера по-русски; для английской версии подбираем перевод по шаблону
+  const ERR_EN = [
+    [/Дата заезда уже прошла/, 'The check-in date is in the past'], [/Дата выезда должна быть позже/, 'Check-out must be after check-in'],
+    [/Онлайн можно забронировать до (\d+) ночей/, 'Online booking is limited to $1 nights — please call us for longer stays'],
+    [/Слишком много заявок/, 'Too many requests from your address. Please try later or call us'], [/Проверьте номер телефона/, 'Please check the phone number'],
+    [/согласие на обработку/i, 'Consent to personal data processing is required'], [/неподтверждённые заявки/, 'You already have unconfirmed requests. Please wait for our call or call us'],
+    [/вмещает до (\d+) гостей/, 'The room sleeps up to $1 guests'], [/недоступен для онлайн-бронирования/, 'The room is not available for online booking on these dates'],
+    [/свободные номера этой категории закончились/, 'The rooms of this category were just taken. Please choose other dates'], [/не найден/i, 'Not found'],
+  ];
+  const REASON_EN = [[/Вмещает до (\d+) гостей/, 'Sleeps up to $1 guests'], [/продажи закрыты/, 'Sales are closed for these dates'], [/Минимальный срок проживания — (\d+)/, 'Minimum stay: $1 nights'], [/Нет свободных номеров/, 'No rooms available for these dates']];
+  let lang = (params.get('lang') || (() => { try { return localStorage.getItem('book_lang'); } catch { return null; } })() || ((navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en'));
+  if (!TXT[lang]) lang = 'ru';
+  const t = (k, v) => { let x = TXT[lang][k] ?? TXT.ru[k] ?? k; if (v) Object.keys(v).forEach((n) => { x = x.replace(`{${n}}`, v[n]); }); return x; };
+  const tr = (list, msg) => { if (lang === 'ru') return msg; for (const [re, en] of list) { const m = msg.match(re); if (m) return en.replace('$1', m[1] ?? ''); } return null; };
+  const errText = (msg) => (lang === 'ru' ? msg : (tr(ERR_EN, msg) || TXT.en.wrong));
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); const x = new Date(y, m - 1, d + n); return iso(x); };
+  const fmtDate = (s) => { const [, m, d] = s.split('-').map(Number); return lang === 'ru' ? `${d} ${t('months')[m - 1]}` : `${d} ${t('months')[m - 1]}`; };
+  const money = (v) => (lang === 'ru' ? `${Math.round(Number(v)).toLocaleString('ru-RU')} ₽` : `${Math.round(Number(v)).toLocaleString('en-GB')} RUB`);
+  const nightsWord = (n) => { const w = t('night'); if (lang === 'en') return n === 1 ? w[0] : w[1]; const a = n % 10, b = n % 100; if (a === 1 && b !== 11) return w[0]; if (a >= 2 && a <= 4 && (b < 10 || b >= 20)) return w[1]; return w[2]; };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let info = null;
+  let lastView = null;
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach((el) => { if (!(el.id === 'name' && info)) el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('.langs button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
+    if (info) {
+      document.title = `${info.name} — ${t('titleSuffix')}`;
+      $('addr').textContent = [info.address, `${t('checkinFrom')} ${info.check_in_time}, ${t('checkoutBefore')} ${info.check_out_time}`].filter(Boolean).join(' · ');
+      $('foot').textContent = info.phone ? `${t('questions')} ${info.phone}` : '';
+    }
+  }
+  document.querySelectorAll('.langs button').forEach((b) => b.addEventListener('click', () => {
+    lang = b.dataset.lang; try { localStorage.setItem('book_lang', lang); } catch { /* без хранилища */ }
+    applyStatic(); if (info && lastView !== 'done') search();
+  }));
+
+  async function call(method, path, body) {
+    let res;
+    try { res = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); }
+    catch { throw Object.assign(new Error(t('offline')), { data: {}, local: true }); }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(data.error || t('wrong')), { data });
+    return data;
+  }
+  const failMsg = (e) => (e.local ? e.message : errText(e.message));
+
+  const today = iso(new Date());
+  $('ci').min = today; $('ci').value = addDays(today, 1);
+  $('co').min = addDays($('ci').value, 1); $('co').value = addDays(today, 3);
+  $('ci').addEventListener('change', () => {
+    if (!$('ci').value) return;
+    $('co').min = addDays($('ci').value, 1);
+    if ($('co').value <= $('ci').value) $('co').value = addDays($('ci').value, 1);
+  });
+  // Optional deep links from a property's own catalogue.
+  const ci = params.get('check_in'), co = params.get('check_out');
+  const validDay = x => /^\d{4}-\d{2}-\d{2}$/.test(x) && addDays(x, 0) === x;
+  if (validDay(ci) && validDay(co) && ci >= today && co > ci && co <= addDays(ci, 60)) {
+    $('ci').value = ci;
+    $('co').min = addDays(ci, 1);
+    $('co').value = co;
+  }
+  applyStatic();
+
+  call('GET', `/api/public/${encodeURIComponent(slug)}`).then((d) => {
+    info = d;
+    $('name').textContent = d.name;
+    const maxCap = Math.max(1, ...d.room_types.map((x) => x.capacity));
+    $('guests').innerHTML = Array.from({ length: maxCap }, (_, i) => `<option value="${i + 1}"${i === 1 && maxCap > 1 ? ' selected' : ''}>${i + 1}</option>`).join('');
+    const guests = Number(params.get('guests'));
+    if (Number.isInteger(guests) && guests >= 1 && guests <= maxCap) $('guests').value = guests;
+    applyStatic();
+    search();
+  }).catch((e) => { $('name').textContent = t('unavailable'); $('search').style.display = 'none'; out.innerHTML = `<div class="msg">${esc(failMsg(e))}</div>`; });
+
+  $('search').addEventListener('submit', (e) => { e.preventDefault(); search(); });
+
+  let revision = 0;
+  // Never leave a quote for a previous date selectable after an edit.
+  $('search').addEventListener('input', () => {
+    if (lastView === 'done') return;
+    revision++;
+    out.replaceChildren();
+  });
+  async function search() {
+    const current = ++revision;
+    lastView = 'search';
+    out.innerHTML = `<div class="results"><div class="opt"><div>${esc(t('searching'))}</div></div></div>`;
+    try {
+      const d = await call('GET', `/api/public/${encodeURIComponent(slug)}/availability?check_in=${$('ci').value}&check_out=${$('co').value}&guests=${$('guests').value}`);
+      if (current !== revision) return;
+      const preferred = params.get('room');
+      if (preferred) d.options.sort((a,b) => Number(b.room_type_id === preferred) - Number(a.room_type_id === preferred));
+      const list = document.createElement('div'); list.className = 'results';
+      if (!d.options.some((o) => o.available)) list.insertAdjacentHTML('beforeend', `<div class="msg">${esc(t('noRooms'))}${info.phone ? `${esc(t('orCall'))}${esc(info.phone)}` : ''}.<br><button type="button" class="btn-week" style="margin-top:8px;padding:8px 12px;border:1px solid currentColor;border-radius:8px;background:none;color:inherit;cursor:pointer;font:inherit">${esc(t('nextWeek'))}</button></div>`);
+      const wk = list.querySelector('.btn-week');
+      if (wk) wk.addEventListener('click', () => { const shift = (id) => { const x = new Date($(id).value + 'T00:00:00'); x.setDate(x.getDate() + 7); $(id).value = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }; shift('ci'); shift('co'); search(); });
+      d.options.forEach((o) => {
+        const el = document.createElement('div');
+        const photos = ((info.room_types || []).find((x) => x.id === o.room_type_id) || {}).photos || [];
+        el.className = 'opt' + (o.available ? '' : ' off') + (photos.length ? ' with-photo' : '');
+        if (preferred === o.room_type_id) el.style.border = '2px solid var(--pine)';
+        if (slug === 'belyy-dom' && o.description?.startsWith('Яндекс:')) {
+          o.description = o.description.split('Во Флигеле')[0].replace(/^Яндекс: (тип — )?/, '').replace('название на карточке — ', '');
+        }
+        const reason = o.reason ? (lang === 'ru' ? o.reason : (tr(REASON_EN, o.reason) || 'Not available')) : '';
+        el.innerHTML = `${photos.length ? `<button class="thumb" type="button" aria-label="${esc(t('seePhotos'))}"><img src="${esc(photos[0])}" alt="${esc(o.name)}" loading="lazy">${photos.length > 1 ? `<span class="cnt">${esc(t('photos', { n: photos.length }))}</span>` : ''}</button>` : ''}<div><h2>${esc(o.name)}</h2>${o.description ? `<div class="desc">${esc(o.description)}</div>` : ''}
+          <div class="meta">${esc(t('upTo', { n: o.capacity }))}${o.available && o.free_rooms <= 2 ? ` · <span class="left">${esc(t('left', { n: o.free_rooms }))}</span>` : ''}</div>
+          ${o.available && o.price_note && lang === 'ru' ? `<div class="meta">${esc(o.price_note)}</div>` : ''}
+          ${o.available ? '' : `<div class="reason">${esc(reason)}</div>`}
+          ${o.available && o.tariffs.length ? `<div class="tariffs">${[{ id: '', name: t('standard'), total: o.total, refundable: true }, ...o.tariffs].map((x, i) => `<label class="tariff"><input type="radio" name="t-${esc(o.room_type_id)}" value="${esc(x.id)}"${i === 0 ? ' checked' : ''}><span><b>${esc(x.name)}</b>${x.breakfast ? esc(t('breakfast')) : ''}${x.refundable === false ? esc(t('nonRefundable')) : ''}${x.description ? `<small>${esc(x.description)}</small>` : ''}</span><em>${money(x.total)}</em></label>`).join('')}</div>` : ''}</div>
+          <div class="price"><b>${money(o.total)}</b><span>${esc(t('forNights', { n: o.nights, w: nightsWord(o.nights) }))}</span>
+          ${o.available ? `<div style="margin-top:8px"><button class="btn" type="button">${esc(t('book'))}</button></div>` : ''}</div>`;
+        if (photos.length) el.querySelector('.thumb').addEventListener('click', () => lightbox(photos));
+        let chosen = { id: '', name: '', total: o.total };
+        el.querySelectorAll('.tariff input').forEach((r, i) => r.addEventListener('change', () => {
+          chosen = i === 0 ? { id: '', name: '', total: o.total } : { id: o.tariffs[i - 1].id, name: o.tariffs[i - 1].name, total: o.tariffs[i - 1].total };
+          el.querySelector('.price b').textContent = money(chosen.total);
+        }));
+        if (o.available) el.querySelector('.price button').addEventListener('click', () => form({ ...o, total: chosen.total, tariff: chosen }, d));
+        list.append(el);
+      });
+      out.innerHTML = ''; out.append(list);
+    } catch (e) { if (current !== revision) return; out.innerHTML = `<div class="msg">${esc(failMsg(e))}</div>`; }
+  }
+
+  function lightbox(photos, start = 0) {
+    let i = start;
+    const lb = document.createElement('div'); lb.className = 'lb'; lb.setAttribute('role', 'dialog');
+    lb.innerHTML = '<img alt=""><button class="x" type="button" aria-label="×">×</button><button class="pv" type="button" aria-label="‹">‹</button><button class="nx" type="button" aria-label="›">›</button><div class="ct"></div>';
+    const img = lb.querySelector('img'), ct = lb.querySelector('.ct');
+    const show = () => { img.src = photos[i]; ct.textContent = `${i + 1} / ${photos.length}`; };
+    const step = (n) => { i = (i + n + photos.length) % photos.length; show(); };
+    const close = () => { lb.remove(); document.removeEventListener('keydown', key); };
+    const key = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); };
+    lb.querySelector('.x').addEventListener('click', close);
+    lb.querySelector('.pv').addEventListener('click', () => step(-1));
+    lb.querySelector('.nx').addEventListener('click', () => step(1));
+    if (photos.length < 2) lb.querySelectorAll('.pv, .nx').forEach((b) => { b.style.display = 'none'; });
+    lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+    document.addEventListener('keydown', key);
+    document.body.append(lb); show();
+  }
+
+  function form(o, d) {
+    lastView = 'form';
+    out.innerHTML = `<div class="panel"><h2>${esc(o.name)}${o.tariff && o.tariff.name ? ` · ${esc(o.tariff.name)}` : ''}</h2>
+      <div style="color:var(--muted)">${fmtDate(d.check_in)} — ${fmtDate(d.check_out)}, ${o.nights} ${esc(nightsWord(o.nights))}, ${esc(t('guestsN', { n: d.guests }))}</div>
+      <form id="bf"><div class="grid2">
+        <label>${esc(t('name'))}<input class="input" name="guest_name" autocomplete="name" autocapitalize="words" maxlength="200" required></label>
+        <label>${esc(t('phone'))}<input class="input" name="guest_phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00" required></label>
+        <label class="full">${esc(t('email'))}<input class="input" name="guest_email" type="email" autocomplete="email" maxlength="200" placeholder="name@example.com" autocapitalize="none" spellcheck="false"></label>
+        <label class="full">${esc(t('wishes'))}<textarea class="input" name="comment" maxlength="1000" placeholder="${esc(t('wishesPh'))}"></textarea></label>
+      </div>
+      <div class="hp" aria-hidden="true"><label>${esc(t('honeypot'))}<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="consent"><input type="checkbox" name="consent" required><span>${t('consent')}</span></label>
+      <div class="total"><span>${esc(t('total'))}</span><b>${money(o.total)}</b></div>
+      <div id="err" role="alert"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">${esc(t('send'))}</button><button class="btn ghost" type="button" id="back">${esc(t('other'))}</button></div>
+      </form></div>`;
+    $('back').addEventListener('click', search);
+    const f = $('bf');
+    // телефон подставляется в виде +7 900 123-45-67 (только если курсор в конце — чтобы не мешать правке)
+    f.addEventListener('input', e => {
+      e.target.classList.remove('invalid');
+      e.target.removeAttribute('aria-invalid');
+    });
+    f.guest_phone.addEventListener('input', e => {
+      if (e.inputType?.startsWith('delete') || f.guest_phone.selectionStart !== f.guest_phone.value.length) return;
+      const raw = f.guest_phone.value.trim(); let dg = raw.replace(/\D/g, '');
+      if (!dg) { f.guest_phone.value = raw.startsWith('+') ? '+' : ''; return; }
+      if (raw.startsWith('+') && dg[0] !== '7') { f.guest_phone.value = '+' + dg.slice(0, 15); return; }
+      if (dg[0] === '8') dg = '7' + dg.slice(1); else if (dg[0] !== '7') dg = '7' + dg;
+      dg = dg.slice(0, 11);
+      let res = '+7'; if (dg.length > 1) res += ' ' + dg.slice(1, 4); if (dg.length > 4) res += ' ' + dg.slice(4, 7); if (dg.length > 7) res += '-' + dg.slice(7, 9); if (dg.length > 9) res += '-' + dg.slice(9, 11);
+      f.guest_phone.value = res;
+    });
+    if (!matchMedia('(pointer: coarse)').matches) f.guest_name.focus();
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = f.querySelector('button[type=submit]'); btn.disabled = true; $('err').innerHTML = '';
+      f.querySelectorAll('.invalid').forEach((x) => x.classList.remove('invalid'));
+      try {
+        const r = await call('POST', `/api/public/${encodeURIComponent(slug)}/book`, {
+          room_type_id: o.room_type_id, rate_plan_id: (o.tariff && o.tariff.id) || undefined, check_in: d.check_in, check_out: d.check_out, guests: d.guests,
+          guest_name: f.guest_name.value, guest_phone: f.guest_phone.value, guest_email: f.guest_email.value,
+          comment: f.comment.value, consent: f.consent.checked, website: f.website.value,
+        });
+        lastView = 'done';
+        const message = lang === 'ru' ? r.message : 'Thank you! The hotel will confirm your request shortly. Please keep your request number.';
+        out.innerHTML = `<div class="panel done"><div class="mark">✓</div><h2>${esc(t('sent'))}</h2>
+          <p>${esc(r.room_type)}, ${fmtDate(r.check_in)} — ${fmtDate(r.check_out)}, ${money(r.total)}</p>
+          <p style="color:var(--muted)">${esc(message)}${info.phone ? `${esc(t('phoneLbl'))}<a href="tel:${esc(info.phone.replace(/[^\d+]/g, ''))}">${esc(info.phone)}</a>` : ''}</p>
+          <div class="ref">${esc(t('ref'))} ${esc(r.reference)}</div></div>`;
+        $('search').style.display = 'none';
+      } catch (ex) {
+        $('err').innerHTML = `<div class="msg" style="margin:0 0 14px">${esc(failMsg(ex))}</div>`;
+        const field = f.elements.namedItem(ex.data?.field || '');
+        if (field) {
+          field.classList.add('invalid');
+          field.setAttribute('aria-invalid', 'true');
+          field.focus();
+        }
+        btn.disabled = false;
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
